@@ -107,6 +107,14 @@ kubectl get services
 
 ---
 
+
+## Live Website
+
+🚀 Deployed Application:
+
+https://college-event-management-gu7m.onrender.com
+
+
 ## 👨‍💻 Developed By
 
 DevOps Case Study Team
