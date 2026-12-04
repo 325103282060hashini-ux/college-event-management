@@ -1,3 +1,4 @@
+
 package com.example.college_event_management;
 
 import java.util.List;
@@ -5,37 +6,24 @@ import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/registrations")
 public class RegistrationController {
 
     private final RegistrationRepository registrationRepository;
-    private final JdbcTemplate jdbcTemplate;
 
     public RegistrationController(
-            RegistrationRepository registrationRepository,
-            JdbcTemplate jdbcTemplate) {
+            RegistrationRepository registrationRepository) {
         this.registrationRepository = registrationRepository;
-        this.jdbcTemplate = jdbcTemplate;
     }
 
     @GetMapping
-public List<Registration> getRegistrations() {
-    System.out.println("REGISTERED ROWS: "
-            + registrationRepository.count());
+    public List<Registration> getRegistrations() {
+        return registrationRepository.findAll();
+    }
 
-    return registrationRepository.findAll();
-}
     @PostMapping
     public ResponseEntity<?> registerStudent(
             @RequestBody Registration registration) {
@@ -51,12 +39,7 @@ public List<Registration> getRegistrations() {
         }
 
         try {
-            Long nextId = jdbcTemplate.queryForObject(
-                    "SELECT REGISTRATION_SEQ.NEXTVAL FROM DUAL",
-                    Long.class);
-
-            registration.setRegistrationId(nextId);
-            registration.setRegistrationDate(null);
+            registration.setRegistrationId(null);
 
             Registration saved =
                     registrationRepository.save(registration);
@@ -65,8 +48,7 @@ public List<Registration> getRegistrations() {
 
         } catch (DataIntegrityViolationException ex) {
             return ResponseEntity.badRequest().body(
-                    "Registration failed. Check that the event exists "
-                    + "and this email has not already registered for it.");
+                    "Registration failed. Check the event and student details.");
         }
     }
 
@@ -81,43 +63,34 @@ public List<Registration> getRegistrations() {
                 || updatedRegistration.getStudentEmail().isBlank()
                 || updatedRegistration.getEventId() == null) {
 
-            return ResponseEntity.badRequest().body(
-                    "Student name, email, and event ID are required.");
+            return ResponseEntity.badRequest()
+                    .body("Student name, email, and event ID are required.");
         }
 
         try {
             Registration existing = registrationRepository
-                    .findById(id)
-                    .orElse(null);
+                    .findById(id).orElse(null);
 
             if (existing == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body("Registration not found.");
             }
 
-            existing.setStudentName(
-                    updatedRegistration.getStudentName().trim());
-
-            existing.setStudentEmail(
-                    updatedRegistration.getStudentEmail().trim());
-
+            existing.setStudentName(updatedRegistration.getStudentName().trim());
+            existing.setStudentEmail(updatedRegistration.getStudentEmail().trim());
             existing.setEventId(updatedRegistration.getEventId());
 
-            Registration saved =
-                    registrationRepository.save(existing);
-
-            return ResponseEntity.ok(saved);
+            return ResponseEntity.ok(
+                    registrationRepository.save(existing));
 
         } catch (DataIntegrityViolationException ex) {
-            return ResponseEntity.badRequest().body(
-                    "Update failed. Check that the event exists "
-                    + "and this email is not already registered.");
+            return ResponseEntity.badRequest()
+                    .body("Update failed. Check the registration details.");
         }
     }
 
-       @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteRegistration(
-            @PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteRegistration(@PathVariable Long id) {
 
         if (!registrationRepository.existsById(id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -126,7 +99,6 @@ public List<Registration> getRegistrations() {
 
         registrationRepository.deleteById(id);
 
-        return ResponseEntity.ok(
-                "Registration deleted successfully.");
+        return ResponseEntity.ok("Registration deleted successfully.");
     }
 }

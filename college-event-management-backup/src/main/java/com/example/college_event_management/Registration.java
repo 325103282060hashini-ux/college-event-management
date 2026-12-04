@@ -1,15 +1,14 @@
+
 package com.example.college_event_management;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
-import jakarta.persistence.PrePersist;
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Transient;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
@@ -17,6 +16,7 @@ import org.hibernate.annotations.CreationTimestamp;
 public class Registration {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "REGISTRATION_ID")
     private Long registrationId;
 
